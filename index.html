@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Premiação — Corretores</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F4F1ED;
+    --surface: #FFFFFF;
+    --surface-2: #EAE6E0;
+    --text: #1C1917;
+    --text-muted: #78746E;
+    --text-faint: #ABA69F;
+    --accent: #1E4D6B;
+    --accent-light: #DDE8F0;
+    --gold: #A0782A;
+    --gold-light: #F5ECD8;
+    --teal: #2A6B5A;
+    --teal-light: #DCF0EA;
+    --coral: #7A3030;
+    --coral-light: #F5DEDE;
+    --border: rgba(28,25,23,0.10);
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container { max-width: 820px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .header-left {}
+
+  .header-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 440px;
+  }
+
+  .header-budget {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .header-budget-label {
+    font-size: 11px;
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: 4px;
+  }
+
+  .header-budget-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Section label */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 0.8rem;
+  }
+
+  /* Presets */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .preset-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 7px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* Cargo cards */
+  .cargos { display: flex; flex-direction: column; gap: 14px; margin-bottom: 2rem; }
+
+  .cargo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .cargo-card:hover { box-shadow: 0 4px 20px rgba(28,25,23,0.07); }
+
+  .cargo-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.1rem;
+  }
+
+  .cargo-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cargo-badge svg { width: 20px; height: 20px; }
+  .cargo-badge.corretor { background: var(--teal-light); }
+  .cargo-badge.gerente { background: var(--accent-light); }
+  .cargo-badge.diretor { background: var(--gold-light); }
+
+  .cargo-info { flex: 1; }
+  .cargo-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .cargo-universe { font-size: 12px; color: var(--text-faint); }
+
+  .cargo-totals { text-align: right; }
+  .cargo-total-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .cargo-total-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+  /* Two-column controls */
+  .cargo-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .control-group {}
+  .control-label {
+    font-size: 11px;
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .control-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slider-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    background: var(--surface-2);
+  }
+
+  .slider-row input[type=range].corretor::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--teal); cursor: pointer; transition: transform 0.1s; }
+  .slider-row input[type=range].gerente::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); cursor: pointer; transition: transform 0.1s; }
+  .slider-row input[type=range].diretor::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); cursor: pointer; transition: transform 0.1s; }
+  .slider-row input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  .slider-row input[type=range].corretor::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--teal); }
+  .slider-row input[type=range].gerente::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--accent); }
+  .slider-row input[type=range].diretor::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--gold); }
+
+  .slider-limit { font-size: 11px; color: var(--text-faint); min-width: 28px; text-align: right; }
+  .slider-limit:first-child { text-align: left; }
+
+  /* Separator */
+  .cargo-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 1rem 0;
+  }
+
+  /* Participation bar */
+  .participation-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 0.75rem;
+  }
+
+  .participation-label { font-size: 12px; color: var(--text-faint); white-space: nowrap; }
+  .participation-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .participation-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.2s, background 0.2s;
+  }
+  .participation-pct { font-size: 12px; font-weight: 500; color: var(--text-muted); min-width: 36px; text-align: right; }
+
+  /* Budget bar */
+  .budget-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .budget-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+  }
+
+  .budget-label { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+
+  .budget-used {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+
+  .budget-of { font-size: 13px; color: var(--text-faint); }
+
+  .bar-track { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin-bottom: 0.6rem; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.25s ease, background 0.25s ease; }
+  .bar-caption { font-size: 13px; color: var(--text-muted); }
+
+  /* Metrics */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 520px) { .metrics { grid-template-columns: repeat(4, 1fr); } }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+  }
+
+  .metric-label { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; font-family: 'Syne', sans-serif; }
+  .metric-value { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); line-height: 1; margin-bottom: 4px; }
+  .metric-sub { font-size: 11px; color: var(--text-faint); }
+
+  /* Rationale */
+  .rationale {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .rationale b { color: var(--text); font-weight: 500; }
+  .rationale.warn { border-left-color: #7A3030; }
+
+  /* Footer */
+  .footer {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="header-left">
+      <div class="header-eyebrow">Setor Imobiliário · Campanha de Premiação</div>
+      <h1>Simulador de<br>Premiação</h1>
+      <p>Defina o valor por cargo e a quantidade de vencedores. A verba total é distribuída entre corretores, gerentes e diretores.</p>
+    </div>
+    <div class="header-budget">
+      <div class="header-budget-label">Verba total</div>
+      <div class="header-budget-value">R$ 90.000</div>
+    </div>
+  </header>
+
+  <p class="section-label">Cenários sugeridos</p>
+  <div class="presets">
+    <button class="preset-btn" onclick="applyPreset(500,20, 2000,6, 8000,2)">Distribuído (20/6/2)</button>
+    <button class="preset-btn" onclick="applyPreset(300,30, 1500,8, 6000,3)">Base ampla (30/8/3)</button>
+    <button class="preset-btn" onclick="applyPreset(800,10, 3000,4, 10000,2)">Foco nos top (10/4/2)</button>
+    <button class="preset-btn" onclick="applyPreset(400,25, 2500,5, 7500,2)">Equilíbrio (25/5/2)</button>
+  </div>
+
+  <p class="section-label">Ajuste por cargo</p>
+  <div class="cargos">
+
+    <!-- Corretor -->
+    <div class="cargo-card">
+      <div class="cargo-header">
+        <div class="cargo-badge corretor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2A6B5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="cargo-info">
+          <div class="cargo-name">Corretor</div>
+          <div class="cargo-universe" id="uCorretor">Universo: 120 corretores</div>
+        </div>
+        <div class="cargo-totals">
+          <div class="cargo-total-val" id="totalCorretor">—</div>
+          <div class="cargo-total-sub" id="subCorretor">—</div>
+        </div>
+      </div>
+
+      <div class="cargo-controls">
+        <div class="control-group">
+          <div class="control-label">
+            Valor do prêmio
+            <span class="control-val" id="valCorretor">R$ 500</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-limit">100</span>
+            <input type="range" class="corretor" id="slValC" min="100" max="5000" step="50" value="500" oninput="update()">
+            <span class="slider-limit">5k</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            Vencedores
+            <span class="control-val" id="qtdCorretor">20</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-limit">1</span>
+            <input type="range" class="corretor" id="slQtdC" min="1" max="120" step="1" value="20" oninput="update()">
+            <span class="slider-limit">120</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cargo-sep"></div>
+      <div class="participation-row">
+        <span class="participation-label">% do universo premiado</span>
+        <div class="participation-track">
+          <div class="participation-fill" id="partC" style="background: var(--teal); width: 16%"></div>
+        </div>
+        <span class="participation-pct" id="partPctC">16%</span>
+      </div>
+    </div>
+
+    <!-- Gerente -->
+    <div class="cargo-card">
+      <div class="cargo-header">
+        <div class="cargo-badge gerente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1E4D6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
+          </svg>
+        </div>
+        <div class="cargo-info">
+          <div class="cargo-name">Gerente</div>
+          <div class="cargo-universe" id="uGerente">Universo: 15 gerentes</div>
+        </div>
+        <div class="cargo-totals">
+          <div class="cargo-total-val" id="totalGerente">—</div>
+          <div class="cargo-total-sub" id="subGerente">—</div>
+        </div>
+      </div>
+
+      <div class="cargo-controls">
+        <div class="control-group">
+          <div class="control-label">
+            Valor do prêmio
+            <span class="control-val" id="valGerente">R$ 2.000</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-limit">500</span>
+            <input type="range" class="gerente" id="slValG" min="500" max="15000" step="100" value="2000" oninput="update()">
+            <span class="slider-limit">15k</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            Vencedores
+            <span class="control-val" id="qtdGerente">6</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-limit">1</span>
+            <input type="range" class="gerente" id="slQtdG" min="1" max="15" step="1" value="6" oninput="update()">
+            <span class="slider-limit">15</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cargo-sep"></div>
+      <div class="participation-row">
+        <span class="participation-label">% do universo premiado</span>
+        <div class="participation-track">
+          <div class="participation-fill" id="partG" style="background: var(--accent); width: 40%"></div>
+        </div>
+        <span class="participation-pct" id="partPctG">40%</span>
+      </div>
+    </div>
+
+    <!-- Diretor -->
+    <div class="cargo-card">
+      <div class="cargo-header">
+        <div class="cargo-badge diretor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#A0782A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <div class="cargo-info">
+          <div class="cargo-name">Diretor</div>
+          <div class="cargo-universe" id="uDiretor">Universo: 4 diretores</div>
+        </div>
+        <div class="cargo-totals">
+          <div class="cargo-total-val" id="totalDiretor">—</div>
+          <div class="cargo-total-sub" id="subDiretor">—</div>
+        </div>
+      </div>
+
+      <div class="cargo-controls">
+        <div class="control-group">
+          <div class="control-label">
+            Valor do prêmio
+            <span class="control-val" id="valDiretor">R$ 8.000</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-limit">1k</span>
+            <input type="range" class="diretor" id="slValD" min="1000" max="30000" step="500" value="8000" oninput="update()">
+            <span class="slider-limit">30k</span>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            Vencedores
+            <span class="control-val" id="qtdDiretor">2</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-limit">1</span>
+            <input type="range" class="diretor" id="slQtdD" min="1" max="4" step="1" value="2" oninput="update()">
+            <span class="slider-limit">4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cargo-sep"></div>
+      <div class="participation-row">
+        <span class="participation-label">% do universo premiado</span>
+        <div class="participation-track">
+          <div class="participation-fill" id="partD" style="background: var(--gold); width: 50%"></div>
+        </div>
+        <span class="participation-pct" id="partPctD">50%</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Budget bar -->
+  <div class="budget-wrap">
+    <div class="budget-top">
+      <span class="budget-label">Verba utilizada</span>
+      <div>
+        <span class="budget-used" id="budgetUsed">—</span>
+        <span class="budget-of"> / R$ 90.000</span>
+      </div>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="barFill" style="width: 0%; background: var(--teal);"></div>
+    </div>
+    <div class="bar-caption" id="barCaption">—</div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-label">Total premiados</div>
+      <div class="metric-value" id="mTotal">—</div>
+      <div class="metric-sub">vencedores</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">% do universo</div>
+      <div class="metric-value" id="mPctUniv">—</div>
+      <div class="metric-sub">de 139 participantes</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Custo médio</div>
+      <div class="metric-value" id="mMedio">—</div>
+      <div class="metric-sub">por premiado</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Maior prêmio</div>
+      <div class="metric-value" id="mMaior">—</div>
+      <div class="metric-sub">nível diretor</div>
+    </div>
+  </div>
+
+  <!-- Rationale -->
+  <div class="rationale" id="rationale">—</div>
+
+  <footer class="footer">
+    <span>Simulador de premiação · Setor imobiliário</span>
+    <span id="footerDate"></span>
+  </footer>
+
+</div>
+
+<script>
+  const BUDGET = 90000;
+  const UNIVERSE = { C: 120, G: 15, D: 4 };
+
+  function fmtK(n) {
+    if (n >= 1000) return 'R$ ' + (n / 1000 % 1 === 0 ? (n/1000).toFixed(0) : (n/1000).toFixed(1)) + 'k';
+    return 'R$ ' + n.toLocaleString('pt-BR');
+  }
+  function fmtFull(n) { return 'R$ ' + n.toLocaleString('pt-BR'); }
+  function fmtVal(n) {
+    if (n >= 1000) return 'R$ ' + (n/1000 % 1 === 0 ? (n/1000).toFixed(0) : (n/1000).toFixed(1)) + '.000';
+    return 'R$ ' + n;
+  }
+
+  function update() {
+    const valC = +document.getElementById('slValC').value;
+    const qtdC = +document.getElementById('slQtdC').value;
+    const valG = +document.getElementById('slValG').value;
+    const qtdG = +document.getElementById('slQtdG').value;
+    const valD = +document.getElementById('slValD').value;
+    const qtdD = +document.getElementById('slQtdD').value;
+
+    const stC = valC * qtdC;
+    const stG = valG * qtdG;
+    const stD = valD * qtdD;
+    const total = stC + stG + stD;
+    const totalPessoas = qtdC + qtdG + qtdD;
+    const saldo = BUDGET - total;
+    const pct = total / BUDGET;
+
+    // Cargo labels
+    document.getElementById('valCorretor').textContent = fmtVal(valC);
+    document.getElementById('qtdCorretor').textContent = qtdC;
+    document.getElementById('totalCorretor').textContent = fmtK(stC);
+    document.getElementById('subCorretor').textContent = qtdC + ' × ' + fmtVal(valC);
+
+    document.getElementById('valGerente').textContent = fmtVal(valG);
+    document.getElementById('qtdGerente').textContent = qtdG;
+    document.getElementById('totalGerente').textContent = fmtK(stG);
+    document.getElementById('subGerente').textContent = qtdG + ' × ' + fmtVal(valG);
+
+    document.getElementById('valDiretor').textContent = fmtVal(valD);
+    document.getElementById('qtdDiretor').textContent = qtdD;
+    document.getElementById('totalDiretor').textContent = fmtK(stD);
+    document.getElementById('subDiretor').textContent = qtdD + ' × ' + fmtVal(valD);
+
+    // Participation bars
+    const pC = Math.round(qtdC / UNIVERSE.C * 100);
+    const pG = Math.round(qtdG / UNIVERSE.G * 100);
+    const pD = Math.round(qtdD / UNIVERSE.D * 100);
+    document.getElementById('partC').style.width = pC + '%';
+    document.getElementById('partPctC').textContent = pC + '%';
+    document.getElementById('partG').style.width = pG + '%';
+    document.getElementById('partPctG').textContent = pG + '%';
+    document.getElementById('partD').style.width = pD + '%';
+    document.getElementById('partPctD').textContent = pD + '%';
+
+    // Budget bar
+    const fill = document.getElementById('barFill');
+    fill.style.width = Math.min(pct * 100, 100) + '%';
+    fill.style.background = pct > 1 ? '#7A3030' : pct > 0.95 ? '#A0782A' : '#2A6B5A';
+
+    document.getElementById('budgetUsed').textContent = fmtFull(total);
+    document.getElementById('budgetUsed').style.color = pct > 1 ? '#7A3030' : '#1C1917';
+
+    const caption = document.getElementById('barCaption');
+    if (pct > 1) {
+      caption.textContent = '⚠ Excede a verba em ' + fmtFull(Math.abs(saldo));
+      caption.style.color = '#7A3030';
+    } else {
+      caption.textContent = 'Saldo disponível: ' + fmtFull(saldo) + ' (' + ((1-pct)*100).toFixed(1) + '% da verba)';
+      caption.style.color = '#78746E';
+    }
+
+    // Metrics
+    const totalUniv = UNIVERSE.C + UNIVERSE.G + UNIVERSE.D;
+    document.getElementById('mTotal').textContent = totalPessoas;
+    document.getElementById('mPctUniv').textContent = Math.round(totalPessoas / totalUniv * 100) + '%';
+    document.getElementById('mMedio').textContent = totalPessoas > 0 ? fmtK(Math.round(total / totalPessoas)) : '—';
+    document.getElementById('mMaior').textContent = fmtVal(valD);
+
+    // Rationale
+    const rat = document.getElementById('rationale');
+    let txt = '';
+    if (pct > 1) {
+      rat.className = 'rationale warn';
+      txt = `<b>Atenção:</b> a combinação atual ultrapassa a verba em <b>${fmtFull(Math.abs(saldo))}</b>. Reduza o valor ou a quantidade de premiados em algum cargo para se manter dentro do limite de R$ 90.000.`;
+    } else {
+      rat.className = 'rationale';
+      const ratioGC = valG > 0 ? (valG / valC).toFixed(1) : '—';
+      const ratioDG = valG > 0 ? (valD / valG).toFixed(1) : '—';
+      txt = `<b>${totalPessoas} premiados</b> no total — ${qtdC} corretores, ${qtdG} gerentes e ${qtdD} diretores — consumindo <b>${(pct*100).toFixed(0)}%</b> da verba. `;
+      txt += `O prêmio do gerente é <b>${ratioGC}×</b> o do corretor e o do diretor é <b>${ratioDG}×</b> o do gerente. `;
+      if (valD / valC >= 10) {
+        txt += `A diferença expressiva entre o topo e a base reforça a aspiracionalidade da campanha. `;
+      } else if (valD / valC < 4) {
+        txt += `A diferença entre cargos é pequena — considere ampliar a distância para reforçar a hierarquia de reconhecimento. `;
+      }
+      if (saldo > 5000) {
+        txt += `O saldo de <b>${fmtFull(saldo)}</b> pode cobrir custos operacionais ou premiar mais participantes.`;
+      } else if (saldo >= 0) {
+        txt += `Verba bem aproveitada, com folga mínima de <b>${fmtFull(saldo)}</b>.`;
+      }
+    }
+    rat.innerHTML = txt;
+  }
+
+  function applyPreset(vC, qC, vG, qG, vD, qD) {
+    document.getElementById('slValC').value = vC;
+    document.getElementById('slQtdC').value = qC;
+    document.getElementById('slValG').value = vG;
+    document.getElementById('slQtdG').value = qG;
+    document.getElementById('slValD').value = vD;
+    document.getElementById('slQtdD').value = qD;
+    update();
+  }
+
+  document.getElementById('footerDate').textContent = new Date().toLocaleDateString('pt-BR', { year: 'numeric', month: 'long' });
+  update();
+</script>
+</body>
+</html>
